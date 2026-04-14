@@ -4,240 +4,268 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Epstein Files — Research Terminal</title>
-  <link
-    href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,300;0,400;0,500;0,600;1,300&family=Bebas+Neue&display=swap"
-    rel="stylesheet">
+  <title>Epstein Files — SQL Research Terminal</title>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,300;0,400;0,500;0,700;1,300&family=Syne:wght@700;800&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg: #080808;
-      --surface: #0f0f0f;
-      --surface2: #141414;
-      --border: rgba(255, 255, 255, 0.06);
+      --bg: #06060a;
+      --surface: #000000;
+      --surface2: #000000;
+      --surface3: #16161f;
+      --border: rgba(255, 255, 255, 0.055);
+      --border-hover: rgba(232, 197, 71, 0.3);
       --accent: #e8c547;
-      --accent-dim: rgba(232, 197, 71, 0.12);
-      --accent-glow: rgba(232, 197, 71, 0.04);
-      --red: #c0392b;
-      --text: #ffffff;
-      --text-dim: #ffffff;
-      --text-muted: #ffffff;
-      --user-bg: #131313;
-      --bot-bg: #0c0c0c;
-      --toggle-bg: #1a1a1a;
-      --toggle-border: rgba(255, 255, 255, 0.1);
+      --accent-dim: rgba(232, 197, 71, 0.08);
+      --accent-glow: rgba(232, 197, 71, 0.03);
+      --accent-strong: rgba(232, 197, 71, 0.18);
+      --red: #e05252;
+      --green: #3ecf8e;
+      --blue: #5b9cf6;
+      --text: #f0f0f4;
+      --text-dim: #8888a0;
+      --text-muted: #44445a;
+      --user-bg: #0f0f18;
+      --bot-bg: #090912;
+      --scan-color: rgba(232, 197, 71, 0.03);
     }
 
     [data-theme="light"] {
-      --bg: #d4cfc8;
-      --surface: #d4cfc8;
-      --surface2: #d4cfc8;
-      --border: rgba(0, 0, 0, 0.08);
-      --accent: #b8860b;
-      --accent-dim: rgba(184, 134, 11, 0.1);
-      --accent-glow: rgba(184, 134, 11, 0.04);
+      --bg: #f2efe8;
+      --surface: #eceae0;
+      --surface2: #e4e1d6;
+      --surface3: #dedad0;
+      --border: rgba(0, 0, 0, 0.07);
+      --border-hover: rgba(140, 100, 10, 0.35);
+      --accent: #8c6400;
+      --accent-dim: rgba(140, 100, 10, 0.08);
+      --accent-glow: rgba(140, 100, 10, 0.03);
+      --accent-strong: rgba(140, 100, 10, 0.14);
       --red: #c0392b;
-      --text: #000000;
-      --text-dim: #000000;
-      --text-muted: #000000;
-      --user-bg: #d4cfc8;
-      --bot-bg: #f0ebe0;
-      --toggle-bg: #ddd8cc;
-      --toggle-border: rgba(0, 0, 0, 0.1);
+      --green: #1a8c5a;
+      --blue: #2d5bbf;
+      --text: #111118;
+      --text-dim: #55556a;
+      --text-muted: #9898b0;
+      --user-bg: #ede9de;
+      --bot-bg: #f4f1e8;
+      --scan-color: rgba(140, 100, 10, 0.02);
     }
 
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
 
     body {
       background: var(--bg);
       color: var(--text);
-      font-family: 'IBM Plex Mono', monospace;
+      font-family: 'JetBrains Mono', monospace;
       height: 100vh;
       display: flex;
       flex-direction: column;
       overflow: hidden;
       position: relative;
-      transition: background 0.3s ease, color 0.3s ease;
     }
 
+    /* Scan line effect */
     [data-theme="dark"] body::before {
       content: '';
       position: fixed;
       inset: 0;
-      background: repeating-linear-gradient(0deg,
-          transparent,
-          transparent 2px,
-          rgba(0, 0, 0, 0.03) 2px,
-          rgba(0, 0, 0, 0.03) 4px);
+      background: repeating-linear-gradient(
+        0deg,
+        transparent,
+        transparent 3px,
+        var(--scan-color) 3px,
+        var(--scan-color) 4px
+      );
       pointer-events: none;
       z-index: 1000;
     }
 
-    body::after {
+    /* Vignette */
+    [data-theme="dark"] body::after {
       content: '';
       position: fixed;
       inset: 0;
-      opacity: 0.025;
-      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+      background: radial-gradient(ellipse at center, transparent 60%, rgba(0,0,0,0.5) 100%);
       pointer-events: none;
-      z-index: 999;
+      z-index: 998;
     }
 
+    /* ───── HEADER ───── */
     header {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 0 32px;
-      height: 56px;
+      padding: 0 28px;
+      height: 52px;
       border-bottom: 1px solid var(--border);
       background: var(--surface);
       flex-shrink: 0;
       position: relative;
       z-index: 10;
-      transition: background 0.3s ease, border-color 0.3s ease;
     }
 
     .header-left {
       display: flex;
       align-items: center;
-      gap: 16px;
+      gap: 18px;
+    }
+
+    .logo-badge {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .logo-icon {
+      width: 28px;
+      height: 28px;
+      background: var(--accent);
+      border-radius: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      color: #000;
+      font-weight: 700;
+      flex-shrink: 0;
     }
 
     .logo-text {
-      font-family: 'Bebas Neue', sans-serif;
-      font-size: 22px;
-      letter-spacing: 0.15em;
-      color: var(--accent);
+      font-family: 'Syne', sans-serif;
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      color: var(--text);
     }
 
-    .header-divider {
+    .logo-text em {
+      color: var(--accent);
+      font-style: normal;
+    }
+
+    .header-pipe {
       width: 1px;
-      height: 20px;
+      height: 18px;
       background: var(--border);
     }
 
     .header-sub {
-      font-size: 10px;
-      letter-spacing: 0.2em;
+      font-size: 9.5px;
+      letter-spacing: 0.22em;
       text-transform: uppercase;
       color: var(--text-dim);
     }
+
+    .header-sub a {
+      color: var(--blue);
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+
+    .header-sub a:hover { color: var(--accent); }
 
     .header-right {
       display: flex;
       align-items: center;
-      gap: 20px;
+      gap: 16px;
     }
 
-    .status-dot {
+    .status-pill {
       display: flex;
       align-items: center;
-      gap: 8px;
-      font-size: 10px;
-      letter-spacing: 0.15em;
+      gap: 7px;
+      font-size: 9px;
+      letter-spacing: 0.18em;
       text-transform: uppercase;
       color: var(--text-dim);
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      padding: 5px 11px;
+      border-radius: 20px;
     }
 
     .dot {
       width: 6px;
       height: 6px;
       border-radius: 50%;
-      background: #2ecc71;
-      animation: pulse 2s infinite;
+      background: var(--green);
+      animation: pulse 2.5s infinite;
+      box-shadow: 0 0 6px var(--green);
     }
 
     @keyframes pulse {
-      0%, 100% { opacity: 1; }
-      50% { opacity: 0.3; }
+      0%, 100% { opacity: 1; box-shadow: 0 0 6px var(--green); }
+      50% { opacity: 0.4; box-shadow: none; }
     }
 
-    .doc-count {
-      font-size: 10px;
+    .db-badge {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 9px;
       letter-spacing: 0.1em;
       color: var(--text-dim);
       background: var(--surface2);
       border: 1px solid var(--border);
-      padding: 4px 10px;
+      padding: 5px 11px;
       border-radius: 4px;
     }
 
-    .doc-count span {
-      color: var(--accent);
-    }
+    .db-badge-icon { color: var(--blue); font-size: 10px; }
+    .db-badge span { color: var(--accent); font-weight: 500; }
 
     .theme-toggle {
       display: flex;
       align-items: center;
       gap: 8px;
       cursor: pointer;
-      padding: 6px 12px;
-      background: var(--toggle-bg);
-      border: 1px solid var(--toggle-border);
+      padding: 5px 10px;
+      background: var(--surface2);
+      border: 1px solid var(--border);
       border-radius: 20px;
-      transition: all 0.2s ease;
+      transition: border-color 0.2s;
       user-select: none;
+      font-size: 9px;
+      letter-spacing: 0.12em;
+      color: var(--text-dim);
     }
 
-    .theme-toggle:hover {
-      border-color: var(--accent);
-    }
+    .theme-toggle:hover { border-color: var(--accent); color: var(--accent); }
 
     .toggle-track {
-      width: 32px;
-      height: 16px;
-      background: var(--border);
+      width: 30px;
+      height: 15px;
+      background: var(--surface3);
       border-radius: 8px;
       position: relative;
-      transition: background 0.3s ease;
-      border: 1px solid var(--toggle-border);
+      border: 1px solid var(--border);
     }
 
-    [data-theme="light"] .toggle-track {
-      background: var(--accent-dim);
-      border-color: var(--accent);
-    }
+    [data-theme="light"] .toggle-track { background: var(--accent-dim); border-color: var(--accent); }
 
     .toggle-thumb {
-      width: 10px;
-      height: 10px;
+      width: 9px;
+      height: 9px;
       background: var(--text-dim);
       border-radius: 50%;
       position: absolute;
       top: 2px;
       left: 2px;
-      transition: all 0.3s ease;
+      transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
     }
 
-    [data-theme="light"] .toggle-thumb {
-      left: 18px;
-      background: var(--accent);
-    }
+    [data-theme="light"] .toggle-thumb { left: 17px; background: var(--accent); }
 
-    .toggle-icon {
-      font-size: 12px;
-      transition: all 0.3s ease;
-    }
-
-    .toggle-label {
-      font-size: 9px;
-      letter-spacing: 0.15em;
-      text-transform: uppercase;
-      color: var(--text-dim);
-      transition: color 0.3s ease;
-    }
-
+    /* ───── LAYOUT ───── */
     .layout {
       display: flex;
       flex: 1;
       overflow: hidden;
     }
 
+    /* ───── SIDEBAR ───── */
     .sidebar {
-      width: 248px;
+      width: 244px;
       border-right: 1px solid var(--border);
       background: var(--surface);
       display: flex;
@@ -247,31 +275,26 @@
       overflow-x: hidden;
       scrollbar-width: thin;
       scrollbar-color: var(--border) transparent;
-      transition: background 0.3s ease, border-color 0.3s ease;
     }
 
     .sidebar::-webkit-scrollbar { width: 3px; }
-    .sidebar::-webkit-scrollbar-track { background: transparent; }
-    .sidebar::-webkit-scrollbar-thumb { background: var(--border); }
+    .sidebar::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
 
     .sb-section {
       border-bottom: 1px solid var(--border);
-      padding: 0;
     }
 
     .sb-head {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 12px 16px 10px;
+      padding: 11px 14px 10px;
       cursor: pointer;
       user-select: none;
       transition: background 0.15s;
     }
 
-    .sb-head:hover {
-      background: rgba(255, 255, 255, 0.02);
-    }
+    .sb-head:hover { background: rgba(232, 197, 71, 0.03); }
 
     .sb-head-left {
       display: flex;
@@ -279,90 +302,98 @@
       gap: 8px;
     }
 
+    .sb-icon {
+      font-size: 10px;
+      color: var(--accent);
+      opacity: 0.6;
+    }
+
     .sb-label {
-      font-size: 8.5px;
-      letter-spacing: 0.28em;
+      font-size: 8px;
+      letter-spacing: 0.3em;
       text-transform: uppercase;
       color: var(--text-muted);
       font-weight: 500;
     }
 
-    .sb-section-icon {
-      font-size: 10px;
-      color: var(--text-muted);
-      opacity: 0.7;
-    }
-
     .sb-chevron {
-      font-size: 9px;
+      font-size: 8px;
       color: var(--text-muted);
       transition: transform 0.2s ease;
       opacity: 0.5;
     }
 
-    .sb-section.collapsed .sb-chevron {
-      transform: rotate(-90deg);
-    }
+    .sb-section.collapsed .sb-chevron { transform: rotate(-90deg); }
 
     .sb-body {
       overflow: hidden;
       transition: max-height 0.25s ease, opacity 0.2s ease;
-      max-height: 400px;
+      max-height: 500px;
       opacity: 1;
     }
 
-    .sb-section.collapsed .sb-body {
-      max-height: 0;
-      opacity: 0;
-    }
+    .sb-section.collapsed .sb-body { max-height: 0; opacity: 0; }
 
-    .sb-terminal-row {
+    /* Session / connection row */
+    .sb-conn-row {
       display: flex;
       align-items: center;
       gap: 10px;
-      padding: 8px 16px 10px;
-      border-left: 2px solid var(--accent);
-      background: var(--accent-dim);
-      margin: 0 0 6px;
+      padding: 8px 14px 10px;
+      margin: 0 0 2px;
+      border-left: 2px solid var(--green);
+      background: rgba(62, 207, 142, 0.05);
     }
 
-    .sb-terminal-dot {
+    .sb-conn-dot {
       width: 6px;
       height: 6px;
       border-radius: 50%;
-      background: #2ecc71;
+      background: var(--green);
       flex-shrink: 0;
-      animation: pulse 2s infinite;
+      animation: pulse 2.5s infinite;
+      box-shadow: 0 0 5px var(--green);
     }
 
-    .sb-terminal-label {
-      font-size: 11px;
-      color: var(--accent);
+    .sb-conn-label {
+      font-size: 10px;
+      color: var(--green);
       letter-spacing: 0.06em;
     }
 
-    .sb-recent-label {
-      font-size: 8px;
-      letter-spacing: 0.2em;
-      text-transform: uppercase;
-      color: var(--text-muted);
-      padding: 4px 16px 6px;
+    .sb-recent-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 14px 5px;
     }
 
-    .sb-recent-list {
-      padding: 0 0 8px;
+    .sb-recent-label {
+      font-size: 7.5px;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: var(--text-muted);
     }
+
+    .sb-recent-count {
+      font-size: 8px;
+      color: var(--text-muted);
+      background: var(--surface2);
+      padding: 1px 5px;
+      border-radius: 3px;
+      border: 1px solid var(--border);
+    }
+
+    .sb-recent-list { padding: 0 0 8px; }
 
     .sb-recent-item {
       display: flex;
       align-items: center;
       gap: 8px;
-      padding: 6px 16px;
+      padding: 5px 14px;
       font-size: 10px;
       color: var(--text-dim);
       cursor: pointer;
-      letter-spacing: 0.03em;
-      line-height: 1.4;
       border-left: 2px solid transparent;
       transition: all 0.15s;
       white-space: nowrap;
@@ -373,90 +404,87 @@
     .sb-recent-item:hover {
       color: var(--text);
       background: var(--accent-glow);
-      border-left-color: rgba(232, 197, 71, 0.4);
+      border-left-color: rgba(232, 197, 71, 0.35);
     }
 
-    .sb-recent-icon {
-      font-size: 9px;
-      opacity: 0.4;
-      flex-shrink: 0;
-    }
+    .sb-recent-icon { font-size: 8px; opacity: 0.35; flex-shrink: 0; }
+    .sb-recent-empty { padding: 6px 14px 10px; font-size: 9.5px; color: var(--text-muted); font-style: italic; }
 
-    .sb-recent-empty {
-      padding: 6px 16px 10px;
-      font-size: 10px;
-      color: var(--text-muted);
-      font-style: italic;
-      letter-spacing: 0.03em;
-    }
-
-    .sb-context-grid {
-      padding: 4px 16px 12px;
+    /* DB Info grid */
+    .sb-info-grid {
+      padding: 4px 14px 12px;
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 7px;
     }
 
-    .sb-ctx-row {
+    .sb-info-row {
       display: flex;
       justify-content: space-between;
       align-items: center;
+    }
+
+    .sb-info-key {
+      font-size: 8px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+    }
+
+    .sb-info-val {
       font-size: 9.5px;
+      color: var(--accent);
+      font-weight: 500;
       letter-spacing: 0.04em;
     }
 
-    .sb-ctx-key {
-      color: var(--text-muted);
-      text-transform: uppercase;
-      letter-spacing: 0.15em;
-      font-size: 8.5px;
-    }
+    .sb-info-val.green { color: var(--green); }
+    .sb-info-val.blue { color: var(--blue); }
+    .sb-info-val.dim { color: var(--text-dim); }
 
-    .sb-ctx-val {
-      color: var(--accent);
-      font-size: 10px;
-      font-weight: 500;
-    }
-
-    .sb-ctx-val.green { color: #2ecc71; }
-
-    .sb-source-tags {
-      padding: 0 16px 12px;
+    /* Table tags */
+    .sb-table-tags {
+      padding: 0 14px 12px;
       display: flex;
       flex-wrap: wrap;
       gap: 4px;
     }
 
     .sb-tag {
-      font-size: 8px;
+      font-size: 7.5px;
       padding: 2px 7px;
       border-radius: 3px;
-      letter-spacing: 0.08em;
+      letter-spacing: 0.1em;
       text-transform: uppercase;
-      border: 1px solid rgba(232, 197, 71, 0.25);
-      color: rgba(232, 197, 71, 0.7);
-      background: rgba(232, 197, 71, 0.05);
+      border: 1px solid rgba(91, 156, 246, 0.25);
+      color: rgba(91, 156, 246, 0.7);
+      background: rgba(91, 156, 246, 0.06);
+      cursor: default;
+      transition: all 0.15s;
     }
 
+    .sb-tag:hover { border-color: rgba(91, 156, 246, 0.5); color: var(--blue); }
+
+    /* Figures */
     .sb-figures-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 4px;
-      padding: 4px 12px 12px;
+      padding: 4px 10px 12px;
     }
 
     .sb-figure-btn {
-      padding: 5px 8px;
-      font-size: 9.5px;
+      padding: 6px 8px;
+      font-size: 9px;
       color: var(--text-dim);
-      background: rgba(255, 255, 255, 0.02);
+      background: var(--surface2);
       border: 1px solid var(--border);
-      border-radius: 3px;
+      border-radius: 4px;
       cursor: pointer;
       letter-spacing: 0.03em;
       transition: all 0.15s;
       text-align: left;
-      font-family: 'IBM Plex Mono', monospace;
+      font-family: 'JetBrains Mono', monospace;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -464,51 +492,47 @@
 
     .sb-figure-btn:hover {
       color: var(--accent);
-      border-color: rgba(232, 197, 71, 0.35);
+      border-color: var(--border-hover);
       background: var(--accent-dim);
     }
 
-    .sb-doc-nav {
-      padding: 2px 0 4px;
-    }
+    /* Query history / doc nav */
+    .sb-doc-nav { padding: 2px 0 4px; }
 
     .sb-doc-item {
       display: flex;
       align-items: center;
       gap: 9px;
-      padding: 7px 16px;
-      font-size: 10.5px;
+      padding: 7px 14px;
+      font-size: 10px;
       color: var(--text-dim);
       cursor: pointer;
       border-left: 2px solid transparent;
-      letter-spacing: 0.04em;
       transition: all 0.15s;
     }
 
     .sb-doc-item:hover {
       color: var(--text);
       background: var(--accent-glow);
-      border-left-color: rgba(232, 197, 71, 0.4);
+      border-left-color: rgba(232, 197, 71, 0.35);
     }
 
-    .sb-doc-icon {
-      font-size: 11px;
-      opacity: 0.5;
-    }
+    .sb-doc-icon { font-size: 10px; opacity: 0.45; }
 
-    .sb-filter-label {
-      font-size: 8px;
-      letter-spacing: 0.2em;
+    /* Filters */
+    .sb-filter-header {
+      padding: 6px 14px 5px;
+      font-size: 7.5px;
+      letter-spacing: 0.25em;
       text-transform: uppercase;
       color: var(--text-muted);
-      padding: 6px 16px 4px;
     }
 
     .sb-filters {
-      padding: 2px 16px 12px;
+      padding: 2px 14px 12px;
       display: flex;
       flex-direction: column;
-      gap: 5px;
+      gap: 6px;
     }
 
     .sb-filter-row {
@@ -526,7 +550,7 @@
     .sb-toggle {
       width: 28px;
       height: 14px;
-      background: rgba(255, 255, 255, 0.05);
+      background: var(--surface3);
       border-radius: 7px;
       border: 1px solid var(--border);
       position: relative;
@@ -536,8 +560,8 @@
     }
 
     .sb-toggle.on {
-      background: rgba(232, 197, 71, 0.25);
-      border-color: rgba(232, 197, 71, 0.4);
+      background: rgba(232, 197, 71, 0.2);
+      border-color: rgba(232, 197, 71, 0.35);
     }
 
     .sb-toggle::after {
@@ -552,13 +576,11 @@
       transition: all 0.2s;
     }
 
-    .sb-toggle.on::after {
-      left: 15px;
-      background: var(--accent);
-    }
+    .sb-toggle.on::after { left: 15px; background: var(--accent); }
 
+    /* AI Mode buttons */
     .sb-modes {
-      padding: 4px 12px 12px;
+      padding: 4px 10px 12px;
       display: flex;
       flex-direction: column;
       gap: 4px;
@@ -568,35 +590,32 @@
       display: flex;
       align-items: center;
       gap: 9px;
-      padding: 7px 10px;
-      font-size: 10px;
+      padding: 8px 10px;
+      font-size: 9.5px;
       color: var(--text-dim);
-      background: rgba(255, 255, 255, 0.02);
+      background: var(--surface2);
       border: 1px solid var(--border);
       border-radius: 4px;
       cursor: pointer;
       letter-spacing: 0.04em;
       transition: all 0.15s;
-      font-family: 'IBM Plex Mono', monospace;
+      font-family: 'JetBrains Mono', monospace;
       text-align: left;
     }
 
     .sb-mode-btn:hover {
       color: var(--text);
-      border-color: rgba(232, 197, 71, 0.3);
+      border-color: rgba(232, 197, 71, 0.25);
       background: var(--accent-glow);
     }
 
     .sb-mode-btn.active {
       color: var(--accent);
-      border-color: rgba(232, 197, 71, 0.45);
+      border-color: rgba(232, 197, 71, 0.4);
       background: var(--accent-dim);
     }
 
-    .sb-mode-icon {
-      font-size: 11px;
-      opacity: 0.7;
-    }
+    .sb-mode-icon { font-size: 11px; opacity: 0.7; }
 
     .sb-mode-active-dot {
       width: 5px;
@@ -608,15 +627,14 @@
       display: none;
     }
 
-    .sb-mode-btn.active .sb-mode-active-dot {
-      display: block;
-    }
+    .sb-mode-btn.active .sb-mode-active-dot { display: block; }
 
+    /* Debug panel */
     .sb-debug-grid {
-      padding: 4px 16px 12px;
+      padding: 4px 14px 12px;
       display: flex;
       flex-direction: column;
-      gap: 5px;
+      gap: 6px;
     }
 
     .sb-dbg-row {
@@ -626,50 +644,47 @@
     }
 
     .sb-dbg-key {
-      font-size: 8.5px;
+      font-size: 8px;
       color: var(--text-muted);
       text-transform: uppercase;
-      letter-spacing: 0.12em;
+      letter-spacing: 0.14em;
     }
 
     .sb-dbg-val {
       font-size: 9px;
-      color: #4a9eff;
+      color: var(--blue);
       letter-spacing: 0.05em;
     }
 
     .sb-dbg-val.amber { color: var(--accent); }
-    .sb-dbg-val.green { color: #2ecc71; }
+    .sb-dbg-val.green { color: var(--green); }
     .sb-dbg-val.dim { color: var(--text-dim); }
 
     .sb-latency-badge {
       font-size: 8px;
-      padding: 1px 6px;
-      border-radius: 2px;
-      background: rgba(74, 158, 255, 0.1);
-      border: 1px solid rgba(74, 158, 255, 0.2);
-      color: #4a9eff;
+      padding: 2px 7px;
+      border-radius: 3px;
+      background: rgba(91, 156, 246, 0.08);
+      border: 1px solid rgba(91, 156, 246, 0.2);
+      color: var(--blue);
       letter-spacing: 0.05em;
     }
 
-    .sidebar-warning {
-      margin: 12px 12px 16px;
-      padding: 10px 12px;
-      background: rgba(192, 57, 43, 0.06);
-      border: 1px solid rgba(192, 57, 43, 0.18);
+    .sidebar-notice {
+      margin: 10px 10px 14px;
+      padding: 9px 11px;
+      background: rgba(192, 57, 43, 0.05);
+      border: 1px solid rgba(192, 57, 43, 0.14);
       border-radius: 5px;
-      font-size: 8.5px;
-      line-height: 1.65;
-      color: rgba(192, 57, 43, 0.75);
+      font-size: 8px;
+      line-height: 1.7;
+      color: rgba(192, 57, 43, 0.65);
       letter-spacing: 0.04em;
     }
 
-    .sidebar-warning-icon {
-      display: block;
-      margin-bottom: 4px;
-      font-size: 10px;
-    }
+    .sidebar-notice-icon { display: block; margin-bottom: 4px; font-size: 10px; }
 
+    /* ───── CHAT AREA ───── */
     .chat-container {
       flex: 1;
       display: flex;
@@ -677,21 +692,59 @@
       overflow: hidden;
     }
 
-    .breadcrumb {
-      padding: 10px 32px;
-      font-size: 10px;
-      letter-spacing: 0.1em;
-      color: var(--text-muted);
+    /* Top bar inside chat */
+    .chat-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 9px 28px;
       border-bottom: 1px solid var(--border);
       flex-shrink: 0;
+      background: var(--surface);
+    }
+
+    .breadcrumb {
+      font-size: 9px;
+      letter-spacing: 0.12em;
+      color: var(--text-muted);
     }
 
     .breadcrumb span { color: var(--text-dim); }
+    .breadcrumb .bc-sep { color: var(--text-muted); margin: 0 4px; }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .mode-indicator {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 8.5px;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--accent);
+      background: var(--accent-dim);
+      border: 1px solid rgba(232, 197, 71, 0.2);
+      padding: 3px 9px;
+      border-radius: 3px;
+    }
+
+    .mode-indicator::before {
+      content: '';
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--accent);
+      flex-shrink: 0;
+    }
 
     #chat {
       flex: 1;
       overflow-y: auto;
-      padding: 32px;
+      padding: 28px 32px;
       display: flex;
       flex-direction: column;
       gap: 0;
@@ -700,52 +753,189 @@
     }
 
     #chat::-webkit-scrollbar { width: 4px; }
-    #chat::-webkit-scrollbar-track { background: transparent; }
     #chat::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
 
+    /* ── Welcome block ── */
+    .welcome {
+      padding: 28px 0 32px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .welcome-eyebrow {
+      font-size: 9px;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .welcome-eyebrow::before {
+      content: '';
+      display: inline-block;
+      width: 20px;
+      height: 1px;
+      background: var(--accent);
+      opacity: 0.5;
+    }
+
+    .welcome-title {
+      font-family: 'Syne', sans-serif;
+      font-size: 32px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      color: var(--text);
+      margin-bottom: 4px;
+      line-height: 1.1;
+    }
+
+    .welcome-title em {
+      color: var(--accent);
+      font-style: normal;
+    }
+
+    .welcome-desc {
+      font-size: 11.5px;
+      line-height: 1.85;
+      color: var(--text-dim);
+      max-width: 540px;
+      margin-top: 12px;
+      letter-spacing: 0.02em;
+    }
+
+    /* SQL example block in welcome */
+    .welcome-sql-preview {
+      margin-top: 20px;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      overflow: hidden;
+      max-width: 520px;
+    }
+
+    .sql-preview-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 7px 14px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface3);
+    }
+
+    .sql-preview-title {
+      font-size: 8.5px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .sql-preview-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); opacity: 0.5; }
+
+    .sql-preview-code {
+      padding: 14px;
+      font-size: 11px;
+      line-height: 1.7;
+      color: var(--text-dim);
+    }
+
+    .sql-kw { color: var(--blue); }
+    .sql-val { color: var(--accent); }
+    .sql-str { color: var(--green); }
+    .sql-cmt { color: var(--text-muted); font-style: italic; }
+
+    .suggested {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-top: 20px;
+    }
+
+    .suggested-btn {
+      padding: 7px 13px;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10.5px;
+      color: var(--text-dim);
+      cursor: pointer;
+      transition: all 0.2s;
+      letter-spacing: 0.02em;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .suggested-btn::before { content: '▶'; font-size: 7px; color: var(--accent); opacity: 0.6; }
+
+    .suggested-btn:hover {
+      border-color: var(--border-hover);
+      color: var(--accent);
+      background: var(--accent-dim);
+      transform: translateY(-1px);
+    }
+
+    /* ── Message blocks ── */
     .msg-block {
       display: flex;
       gap: 16px;
-      padding: 20px 0;
+      padding: 22px 0;
       border-bottom: 1px solid var(--border);
-      animation: fadeIn 0.3s ease;
+      animation: slideIn 0.25s ease;
     }
 
     .msg-block:last-child { border-bottom: none; }
 
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(8px); }
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateY(6px); }
       to { opacity: 1; transform: translateY(0); }
     }
 
-    .msg-prefix {
-      font-size: 11px;
-      letter-spacing: 0.1em;
-      min-width: 80px;
-      padding-top: 2px;
+    .msg-gutter {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 4px;
+      min-width: 82px;
       flex-shrink: 0;
+      padding-top: 1px;
+    }
+
+    .msg-prefix {
+      font-size: 10px;
+      letter-spacing: 0.1em;
+      font-weight: 500;
     }
 
     .msg-prefix.user-prefix { color: var(--accent); }
     .msg-prefix.bot-prefix { color: var(--red); }
 
+    .msg-time {
+      font-size: 8px;
+      color: var(--text-muted);
+      letter-spacing: 0.05em;
+    }
+
     .msg-content {
       flex: 1;
-      font-size: 13px;
-      line-height: 1.8;
+      font-size: 12.5px;
+      line-height: 1.85;
       color: var(--text);
       letter-spacing: 0.02em;
     }
 
     .msg-content.user-content { color: var(--text-dim); }
 
+    /* Sources */
     .sources-block {
-      margin-top: 12px;
-      padding: 10px 14px;
+      margin-top: 14px;
+      padding: 9px 13px;
       background: var(--accent-dim);
-      border: 1px solid rgba(232, 197, 71, 0.15);
+      border: 1px solid rgba(232, 197, 71, 0.12);
       border-radius: 4px;
-      font-size: 10px;
+      font-size: 9px;
       letter-spacing: 0.12em;
       color: var(--accent);
       display: flex;
@@ -753,159 +943,41 @@
       gap: 8px;
     }
 
+    /* Loading */
     .loading-dots {
       display: flex;
-      gap: 4px;
+      gap: 5px;
       align-items: center;
       padding-top: 4px;
     }
 
     .loading-dots span {
-      width: 4px;
-      height: 4px;
+      width: 5px;
+      height: 5px;
       border-radius: 50%;
       background: var(--accent);
-      animation: blink 1.2s infinite;
+      animation: blink 1.3s infinite;
     }
 
-    .loading-dots span:nth-child(2) { animation-delay: 0.2s; }
-    .loading-dots span:nth-child(3) { animation-delay: 0.4s; }
+    .loading-dots span:nth-child(2) { animation-delay: 0.22s; }
+    .loading-dots span:nth-child(3) { animation-delay: 0.44s; }
 
     @keyframes blink {
-      0%, 80%, 100% { opacity: 0.2; transform: scale(0.8); }
+      0%, 80%, 100% { opacity: 0.15; transform: scale(0.75); }
       40% { opacity: 1; transform: scale(1); }
     }
 
-    .welcome {
-      padding: 32px 0;
-      border-bottom: 1px solid var(--border);
-    }
-
-    .welcome-title {
-      font-family: 'Bebas Neue', sans-serif;
-      font-size: 36px;
-      letter-spacing: 0.1em;
-      color: var(--accent);
-      margin-bottom: 12px;
-      line-height: 1;
-    }
-
-    .welcome-desc {
-      font-size: 12px;
-      line-height: 1.8;
-      color: var(--text-dim);
-      max-width: 560px;
-      letter-spacing: 0.03em;
-    }
-
-    .suggested {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-top: 20px;
-    }
-
-    .suggested-btn {
-      padding: 8px 14px;
-      background: var(--surface2);
-      border: 1px solid var(--border);
-      border-radius: 4px;
-      font-family: 'IBM Plex Mono', monospace;
-      font-size: 11px;
-      color: var(--text-dim);
-      cursor: pointer;
-      transition: all 0.2s;
-      letter-spacing: 0.03em;
-    }
-
-    .suggested-btn:hover {
-      border-color: var(--accent);
-      color: var(--accent);
-      background: var(--accent-dim);
-    }
-
-    .input-area {
-      padding: 20px 32px;
-      border-top: 1px solid var(--border);
-      background: var(--surface);
-      flex-shrink: 0;
-      transition: background 0.3s ease;
-    }
-
-    .input-wrapper {
-      display: flex;
-      align-items: center;
-      gap: 0;
-      background: var(--surface2);
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      overflow: hidden;
-      transition: border-color 0.2s;
-    }
-
-    .input-wrapper:focus-within {
-      border-color: rgba(232, 197, 71, 0.4);
-    }
-
-    .input-prompt {
-      padding: 0 16px;
-      font-size: 13px;
-      color: var(--accent);
-      letter-spacing: 0.05em;
-      flex-shrink: 0;
-      border-right: 1px solid var(--border);
-      height: 48px;
-      display: flex;
-      align-items: center;
-    }
-
-    input {
-      flex: 1;
-      background: transparent;
-      border: none;
-      color: var(--text);
-      padding: 14px 20px;
-      font-family: 'IBM Plex Mono', monospace;
-      font-size: 13px;
-      outline: none;
-      letter-spacing: 0.03em;
-    }
-
-    input::placeholder { color: var(--text-muted); }
-
-    button {
-      background: var(--accent);
-      color: #000;
-      border: none;
-      padding: 0 24px;
-      height: 48px;
-      cursor: pointer;
-      font-family: 'Bebas Neue', sans-serif;
-      font-size: 16px;
-      letter-spacing: 0.15em;
-      transition: opacity 0.2s;
-      flex-shrink: 0;
-    }
-
-    button:hover { opacity: 0.85; }
-    button:active { opacity: 0.7; }
-
-    .input-hint {
-      margin-top: 10px;
-      font-size: 10px;
-      letter-spacing: 0.1em;
+    /* ── SQL typing indicator label ── */
+    .sql-executing {
+      font-size: 9.5px;
+      letter-spacing: 0.12em;
       color: var(--text-muted);
+      margin-bottom: 6px;
     }
 
-    .input-hint kbd {
-      background: var(--surface2);
-      border: 1px solid var(--border);
-      padding: 2px 6px;
-      border-radius: 3px;
-      font-family: inherit;
-      font-size: 9px;
-    }
+    .sql-executing span { color: var(--green); }
 
+    /* Media */
     .media-block {
       margin-top: 16px;
       display: flex;
@@ -914,25 +986,14 @@
     }
 
     .media-item {
-      border: 1px solid rgba(232, 197, 71, 0.2);
+      border: 1px solid rgba(232, 197, 71, 0.18);
       border-radius: 6px;
       overflow: hidden;
       max-width: 280px;
     }
 
-    .media-item img {
-      width: 100%;
-      height: 160px;
-      object-fit: cover;
-      display: block;
-    }
-
-    .media-item video {
-      width: 100%;
-      height: 160px;
-      object-fit: cover;
-      display: block;
-    }
+    .media-item img { width: 100%; height: 160px; object-fit: cover; display: block; }
+    .media-item video { width: 100%; height: 160px; object-fit: cover; display: block; }
 
     .media-label {
       padding: 6px 10px;
@@ -945,12 +1006,114 @@
       text-overflow: ellipsis;
     }
 
+    /* ───── INPUT AREA ───── */
+    .input-area {
+      padding: 18px 28px;
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+      flex-shrink: 0;
+    }
+
+    .input-wrapper {
+      display: flex;
+      align-items: center;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      overflow: hidden;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .input-wrapper:focus-within {
+      border-color: rgba(232, 197, 71, 0.35);
+      box-shadow: 0 0 0 3px rgba(232, 197, 71, 0.06);
+    }
+
+    .input-prompt {
+      padding: 0 14px;
+      font-size: 12px;
+      color: var(--accent);
+      letter-spacing: 0.06em;
+      flex-shrink: 0;
+      border-right: 1px solid var(--border);
+      height: 46px;
+      display: flex;
+      align-items: center;
+      background: var(--surface3);
+      user-select: none;
+    }
+
+    input {
+      flex: 1;
+      background: transparent;
+      border: none;
+      color: var(--text);
+      padding: 13px 18px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12.5px;
+      outline: none;
+      letter-spacing: 0.03em;
+    }
+
+    input::placeholder { color: var(--text-muted); }
+
+    button {
+      background: var(--accent);
+      color: #000;
+      border: none;
+      padding: 0 22px;
+      height: 46px;
+      cursor: pointer;
+      font-family: 'Syne', sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      transition: opacity 0.2s, background 0.2s;
+      flex-shrink: 0;
+      text-transform: uppercase;
+    }
+
+    button:hover { opacity: 0.88; }
+    button:active { opacity: 0.72; }
+
+    .input-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 8px;
+    }
+
+    .input-hint {
+      font-size: 9px;
+      letter-spacing: 0.1em;
+      color: var(--text-muted);
+    }
+
+    .input-hint kbd {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      padding: 1px 5px;
+      border-radius: 3px;
+      font-family: inherit;
+      font-size: 8px;
+    }
+
+    .input-mode-label {
+      font-size: 9px;
+      letter-spacing: 0.14em;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+
+    .input-mode-label span { color: var(--accent); }
+
     @media (max-width: 768px) {
       .sidebar { display: none; }
-      header { padding: 0 20px; }
-      #chat { padding: 20px; }
-      .input-area { padding: 16px 20px; }
+      header { padding: 0 18px; }
+      #chat { padding: 18px; }
+      .input-area { padding: 14px 18px; }
       .header-sub { display: none; }
+      .chat-topbar { padding: 8px 18px; }
     }
   </style>
 </head>
@@ -959,22 +1122,28 @@
 
   <header>
     <div class="header-left">
-      <div class="logo-text">EPSTEIN FILES rag model</div>
-      <div class="header-divider"></div>
-      <div class="header-sub">Made By Hardikk (<a href="https://www.linkedin.com/in/hardik-patil-ba1a39306/" target="_blank" style="color: #0077b5; text-decoration: none; letter-spacing: 0.2em; text-transform: none;">LinkedIn</a>)</div>
+      <div class="logo-badge">
+        <div class="logo-icon">EP</div>
+        <div class="logo-text">Epstein <em>SQL</em> Terminal</div>
+      </div>
+      <div class="header-pipe"></div>
+      <div class="header-sub">by Hardikk &nbsp;·&nbsp; <a href="https://www.linkedin.com/in/hardik-patil-ba1a39306/" target="_blank">LinkedIn ↗</a></div>
     </div>
     <div class="header-right">
-      <div class="status-dot">
+      <div class="status-pill">
         <div class="dot"></div>
-        SYSTEM ONLINE
+        DB Connected
       </div>
-      <div class="doc-count">INDEXED: <span>33715</span> CHUNKS</div>
+      <div class="db-badge">
+        <span class="db-badge-icon">⬡</span>
+        Records: <span>2,847</span>
+      </div>
       <div class="theme-toggle" onclick="toggleTheme()" title="Toggle theme">
-        <span class="toggle-icon" id="toggle-icon">🌙</span>
+        <span id="toggle-icon">🌙</span>
         <div class="toggle-track">
           <div class="toggle-thumb"></div>
         </div>
-        <span class="toggle-label" id="toggle-label">DARK</span>
+        <span id="toggle-label">DARK</span>
       </div>
     </div>
   </header>
@@ -983,102 +1152,106 @@
 
     <div class="sidebar" id="sidebar">
 
+      <!-- Session -->
       <div class="sb-section" id="sec-session">
         <div class="sb-head" onclick="toggleSection('sec-session')">
           <div class="sb-head-left">
-            <span class="sb-section-icon">◈</span>
+            <span class="sb-icon">◈</span>
             <span class="sb-label">Session</span>
           </div>
           <span class="sb-chevron">▾</span>
         </div>
         <div class="sb-body">
-          <div class="sb-terminal-row">
-            <div class="sb-terminal-dot"></div>
-            <span class="sb-terminal-label">Research Terminal</span>
+          <div class="sb-conn-row">
+            <div class="sb-conn-dot"></div>
+            <span class="sb-conn-label">SQL Terminal Active</span>
           </div>
-          <div class="sb-recent-label">Recent Queries</div>
+          <div class="sb-recent-header">
+            <span class="sb-recent-label">Query History</span>
+            <span class="sb-recent-count" id="recent-count">0</span>
+          </div>
           <div class="sb-recent-list" id="recent-queries">
             <div class="sb-recent-empty">No queries yet.</div>
           </div>
         </div>
       </div>
 
+      <!-- Database Info -->
       <div class="sb-section" id="sec-context">
         <div class="sb-head" onclick="toggleSection('sec-context')">
           <div class="sb-head-left">
-            <span class="sb-section-icon">◎</span>
-            <span class="sb-label">Active Context</span>
+            <span class="sb-icon">◎</span>
+            <span class="sb-label">Database Info</span>
           </div>
           <span class="sb-chevron">▾</span>
         </div>
         <div class="sb-body">
-          <div class="sb-context-grid">
-            <div class="sb-ctx-row">
-              <span class="sb-ctx-key">Status</span>
-              <span class="sb-ctx-val green">INDEXED</span>
+          <div class="sb-info-grid">
+            <div class="sb-info-row">
+              <span class="sb-info-key">Connection</span>
+              <span class="sb-info-val green">ACTIVE</span>
             </div>
-            <div class="sb-ctx-row">
-              <span class="sb-ctx-key">Chunks Loaded</span>
-              <span class="sb-ctx-val" id="ctx-chunks">33,715</span>
+            <div class="sb-info-row">
+              <span class="sb-info-key">Total Records</span>
+              <span class="sb-info-val">2,847</span>
             </div>
-            <div class="sb-ctx-row">
-              <span class="sb-ctx-key">Top-K Results</span>
-              <span class="sb-ctx-val">5</span>
+            <div class="sb-info-row">
+              <span class="sb-info-key">Engine</span>
+              <span class="sb-info-val blue">PostgreSQL</span>
             </div>
-            <div class="sb-ctx-row">
-              <span class="sb-ctx-key">Retrieval</span>
-              <span class="sb-ctx-val">FAISS · L2</span>
+            <div class="sb-info-row">
+              <span class="sb-info-key">Top-K Results</span>
+              <span class="sb-info-val dim">5</span>
             </div>
           </div>
-          <div class="sb-source-tags">
-            <span class="sb-tag">SDNY Filing</span>
-            <span class="sb-tag">Court Docs</span>
-            <span class="sb-tag">Depositions</span>
-            <span class="sb-tag">Flight Logs</span>
+          <div class="sb-table-tags">
+            <span class="sb-tag">persons</span>
+            <span class="sb-tag">events</span>
+            <span class="sb-tag">flight_logs</span>
+            <span class="sb-tag">documents</span>
+            <span class="sb-tag">court_filings</span>
           </div>
         </div>
       </div>
 
+      <!-- Key Figures -->
       <div class="sb-section" id="sec-figures">
         <div class="sb-head" onclick="toggleSection('sec-figures')">
           <div class="sb-head-left">
-            <span class="sb-section-icon">◉</span>
+            <span class="sb-icon">◉</span>
             <span class="sb-label">Key Figures</span>
           </div>
           <span class="sb-chevron">▾</span>
         </div>
         <div class="sb-body">
           <div class="sb-figures-grid">
-            <button class="sb-figure-btn" onclick="insertEntity('Jeffrey Epstein')">Jeffrey Epstein</button>
+            <button class="sb-figure-btn" onclick="insertEntity('Jeffrey Epstein')">J. Epstein</button>
             <button class="sb-figure-btn" onclick="insertEntity('Ghislaine Maxwell')">G. Maxwell</button>
             <button class="sb-figure-btn" onclick="insertEntity('Virginia Giuffre')">V. Giuffre</button>
             <button class="sb-figure-btn" onclick="insertEntity('Les Wexner')">Les Wexner</button>
             <button class="sb-figure-btn" onclick="insertEntity('Alan Dershowitz')">A. Dershowitz</button>
-            <button class="sb-figure-btn" onclick="insertEntity('Prince Andrew')">Prince Andrew</button>
+            <button class="sb-figure-btn" onclick="insertEntity('Prince Andrew')">Pr. Andrew</button>
             <button class="sb-figure-btn" onclick="insertEntity('Jean-Luc Brunel')">J-L Brunel</button>
             <button class="sb-figure-btn" onclick="insertEntity('Bill Richardson')">B. Richardson</button>
           </div>
         </div>
       </div>
 
+      <!-- Documents -->
       <div class="sb-section" id="sec-documents">
         <div class="sb-head" onclick="toggleSection('sec-documents')">
           <div class="sb-head-left">
-            <span class="sb-section-icon">◫</span>
+            <span class="sb-icon">◫</span>
             <span class="sb-label">Documents</span>
           </div>
           <span class="sb-chevron">▾</span>
         </div>
         <div class="sb-body">
           <div class="sb-doc-nav">
-            <div class="sb-doc-item">
-              <span class="sb-doc-icon">◈</span> Document Index
-            </div>
-            <div class="sb-doc-item">
-              <span class="sb-doc-icon">◇</span> Timeline
-            </div>
+            <div class="sb-doc-item"><span class="sb-doc-icon">◈</span>Document Index</div>
+            <div class="sb-doc-item"><span class="sb-doc-icon">◇</span>Timeline View</div>
           </div>
-          <div class="sb-filter-label">Filters</div>
+          <div class="sb-filter-header">Table Filters</div>
           <div class="sb-filters">
             <div class="sb-filter-row">
               <span class="sb-filter-name">Court Docs</span>
@@ -1100,11 +1273,12 @@
         </div>
       </div>
 
+      <!-- AI Controls -->
       <div class="sb-section" id="sec-ai">
         <div class="sb-head" onclick="toggleSection('sec-ai')">
           <div class="sb-head-left">
-            <span class="sb-section-icon">⬡</span>
-            <span class="sb-label">AI Controls</span>
+            <span class="sb-icon">⬡</span>
+            <span class="sb-label">Query Mode</span>
           </div>
           <span class="sb-chevron">▾</span>
         </div>
@@ -1112,12 +1286,12 @@
           <div class="sb-modes" id="ai-modes">
             <button class="sb-mode-btn active" data-mode="strict" onclick="setMode(this)">
               <span class="sb-mode-icon">◈</span>
-              Strict Evidence
+              Strict SQL
               <span class="sb-mode-active-dot"></span>
             </button>
             <button class="sb-mode-btn" data-mode="summary" onclick="setMode(this)">
               <span class="sb-mode-icon">◉</span>
-              Summary Mode
+              Natural Language
               <span class="sb-mode-active-dot"></span>
             </button>
             <button class="sb-mode-btn" data-mode="timeline" onclick="setMode(this)">
@@ -1129,11 +1303,12 @@
         </div>
       </div>
 
+      <!-- Debug Panel -->
       <div class="sb-section collapsed" id="sec-debug">
         <div class="sb-head" onclick="toggleSection('sec-debug')">
           <div class="sb-head-left">
-            <span class="sb-section-icon">⌥</span>
-            <span class="sb-label">Debug Panel</span>
+            <span class="sb-icon">⌥</span>
+            <span class="sb-label">Debug</span>
           </div>
           <span class="sb-chevron">▾</span>
         </div>
@@ -1144,16 +1319,12 @@
               <span class="sb-dbg-val amber">gemini-2.5-flash</span>
             </div>
             <div class="sb-dbg-row">
-              <span class="sb-dbg-key">Embedding</span>
-              <span class="sb-dbg-val">MiniLM-L6-v2</span>
+              <span class="sb-dbg-key">DB Engine</span>
+              <span class="sb-dbg-val blue">PostgreSQL</span>
             </div>
             <div class="sb-dbg-row">
               <span class="sb-dbg-key">Top-K</span>
               <span class="sb-dbg-val dim">5</span>
-            </div>
-            <div class="sb-dbg-row">
-              <span class="sb-dbg-key">Index</span>
-              <span class="sb-dbg-val">FAISS · L2</span>
             </div>
             <div class="sb-dbg-row">
               <span class="sb-dbg-key">Latency</span>
@@ -1164,53 +1335,82 @@
               <span class="sb-dbg-val green" id="dbg-session">ACTIVE</span>
             </div>
             <div class="sb-dbg-row">
-              <span class="sb-dbg-key">Queries</span>
+              <span class="sb-dbg-key">Queries Run</span>
               <span class="sb-dbg-val dim" id="dbg-query-count">0</span>
             </div>
           </div>
         </div>
       </div>
 
-      <div class="sidebar-warning">
-        <span class="sidebar-warning-icon">⚠</span>
-        FOR RESEARCH PURPOSES ONLY. CONTENT SOURCED FROM PUBLIC COURT RECORDS.
+      <div class="sidebar-notice">
+        <span class="sidebar-notice-icon">⚠</span>
+        FOR RESEARCH PURPOSES ONLY. ALL DATA SOURCED FROM PUBLIC COURT RECORDS.
       </div>
 
-    </div>
+    </div><!-- /sidebar -->
 
     <div class="chat-container">
-      <div class="breadcrumb">
-        EPSTEIN-RAG / <span>research-terminal</span> / <span>active-session</span>
+
+      <div class="chat-topbar">
+        <div class="breadcrumb">
+          epstein-sql <span class="bc-sep">/</span> <span>research-terminal</span> <span class="bc-sep">/</span> <span>active-session</span>
+        </div>
+        <div class="topbar-right">
+          <div class="mode-indicator" id="mode-indicator">STRICT SQL</div>
+        </div>
       </div>
 
       <div id="chat">
         <div class="welcome">
-          <div class="welcome-title">RESEARCH TERMINAL</div>
+          <div class="welcome-eyebrow">SQL Research Terminal</div>
+          <div class="welcome-title">Query the <em>Epstein</em><br>Document Database</div>
           <div class="welcome-desc">
-            Query the Epstein court document database. All responses are sourced strictly from indexed legal documents.
-            This system will not speculate beyond available evidence.
+            Ask questions in plain English — the system translates them into SQL queries and returns results strictly from indexed legal documents, court records, and public filings.
           </div>
+
+          <div class="welcome-sql-preview">
+            <div class="sql-preview-bar">
+              <span class="sql-preview-title">Example Query</span>
+              <div class="sql-preview-dot"></div>
+            </div>
+            <div class="sql-preview-code">
+              <span class="sql-kw">SELECT</span> p.name, e.date, e.location<br>
+              <span class="sql-kw">FROM</span> persons p<br>
+              <span class="sql-kw">JOIN</span> events e <span class="sql-kw">ON</span> p.id = e.person_id<br>
+              <span class="sql-kw">WHERE</span> p.name = <span class="sql-str">'Ghislaine Maxwell'</span><br>
+              <span class="sql-kw">ORDER BY</span> e.date <span class="sql-kw">DESC</span><br>
+              <span class="sql-kw">LIMIT</span> <span class="sql-val">10</span>; <span class="sql-cmt">-- sorted by most recent</span>
+            </div>
+          </div>
+
           <div class="suggested">
             <div class="suggested-btn" onclick="fillQuery(this)">Who is Ghislaine Maxwell?</div>
             <div class="suggested-btn" onclick="fillQuery(this)">What did Virginia Giuffre claim?</div>
+            <div class="suggested-btn" onclick="fillQuery(this)">Show flight log entries for 2002</div>
+            <div class="suggested-btn" onclick="fillQuery(this)">List all court filings by date</div>
           </div>
         </div>
-      </div>
+      </div><!-- /#chat -->
 
       <div class="input-area">
         <div class="input-wrapper">
-          <div class="input-prompt">QUERY://</div>
-          <input id="input" type="text" placeholder="Enter your research query..."
+          <div class="input-prompt">SQL&nbsp;//</div>
+          <input id="input" type="text" placeholder="Ask a question or enter a natural language query..."
             onkeydown="if(event.key==='Enter') sendMessage()">
-          <button onclick="sendMessage()">EXECUTE</button>
+          <button onclick="sendMessage()">Run</button>
         </div>
-        <div class="input-hint">Press <kbd>ENTER</kbd> to send · Responses sourced from indexed documents only</div>
+        <div class="input-footer">
+          <div class="input-hint">Press <kbd>ENTER</kbd> to execute · Responses sourced from indexed records only</div>
+          <div class="input-mode-label">Mode: <span id="footer-mode">STRICT SQL</span></div>
+        </div>
       </div>
-    </div>
 
-  </div>
+    </div><!-- /chat-container -->
+
+  </div><!-- /layout -->
 
   <script>
+    /* ── Theme ── */
     function toggleTheme() {
       const html = document.documentElement;
       const isDark = html.getAttribute("data-theme") === "dark";
@@ -1227,11 +1427,17 @@
       document.getElementById("toggle-label").textContent = "LIGHT";
     }
 
+    /* ── Helpers ── */
     function fillQuery(el) {
-      document.getElementById("input").value = el.textContent;
+      document.getElementById("input").value = el.textContent.trim();
       document.getElementById("input").focus();
     }
 
+    function now() {
+      return new Date().toLocaleTimeString('en-US', { hour12: false, hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    }
+
+    /* ── Core send ── */
     async function _sendMessageCore() {
       const input = document.getElementById("input");
       const chat = document.getElementById("chat");
@@ -1240,7 +1446,10 @@
 
       chat.innerHTML += `
       <div class="msg-block">
-        <div class="msg-prefix user-prefix">YOU://</div>
+        <div class="msg-gutter">
+          <div class="msg-prefix user-prefix">YOU://</div>
+          <div class="msg-time">${now()}</div>
+        </div>
         <div class="msg-content user-content">${question}</div>
       </div>`;
       input.value = "";
@@ -1249,11 +1458,13 @@
       const loadingId = "load_" + Date.now();
       chat.innerHTML += `
       <div class="msg-block" id="${loadingId}">
-        <div class="msg-prefix bot-prefix">SYS://</div>
+        <div class="msg-gutter">
+          <div class="msg-prefix bot-prefix">SYS://</div>
+          <div class="msg-time">${now()}</div>
+        </div>
         <div class="msg-content">
-          <div class="loading-dots">
-            <span></span><span></span><span></span>
-          </div>
+          <div class="sql-executing">Executing query <span>▌</span></div>
+          <div class="loading-dots"><span></span><span></span><span></span></div>
         </div>
       </div>`;
       chat.scrollTop = chat.scrollHeight;
@@ -1262,9 +1473,7 @@
         const res = await fetch("http://localhost:8000/query", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            message: question,
-          })
+          body: JSON.stringify({ message: question })
         });
         const data = await res.json();
 
@@ -1277,17 +1486,9 @@
           const mediaItems = data.media.map(item => {
             const url = "/media/" + item.path.replace("data/", "");
             if (item.type === "image") {
-              return `<div class="media-item">
-              <img src="${url}" alt="${item.filename}">
-              <div class="media-label">▸ ${item.filename}</div>
-            </div>`;
+              return `<div class="media-item"><img src="${url}" alt="${item.filename}"><div class="media-label">▸ ${item.filename}</div></div>`;
             } else {
-              return `<div class="media-item">
-              <video controls>
-                <source src="${url}">
-              </video>
-              <div class="media-label">▸ ${item.filename}</div>
-            </div>`;
+              return `<div class="media-item"><video controls><source src="${url}"></video><div class="media-label">▸ ${item.filename}</div></div>`;
             }
           }).join("");
           mediaHtml = `<div class="media-block">${mediaItems}</div>`;
@@ -1295,38 +1496,45 @@
 
         document.getElementById(loadingId).outerHTML = `
         <div class="msg-block">
-          <div class="msg-prefix bot-prefix">SYS://</div>
+          <div class="msg-gutter">
+            <div class="msg-prefix bot-prefix">SYS://</div>
+            <div class="msg-time">${now()}</div>
+          </div>
           <div class="msg-content">${data.answer}${sources}${mediaHtml}</div>
         </div>`;
 
       } catch (err) {
         document.getElementById(loadingId).outerHTML = `
         <div class="msg-block">
-          <div class="msg-prefix bot-prefix">ERR://</div>
-          <div class="msg-content" style="color:#c0392b">Connection failed: ${err.message}. Ensure backend is running at localhost:8000.</div>
+          <div class="msg-gutter">
+            <div class="msg-prefix" style="color:var(--red)">ERR://</div>
+            <div class="msg-time">${now()}</div>
+          </div>
+          <div class="msg-content" style="color:var(--red)">Connection failed: ${err.message}. Ensure backend is running at localhost:8000.</div>
         </div>`;
       }
 
       chat.scrollTop = chat.scrollHeight;
     }
 
+    /* ── Sidebar collapse ── */
     function toggleSection(id) {
       const sec = document.getElementById(id);
       sec.classList.toggle('collapsed');
-      const collapsed = JSON.parse(localStorage.getItem('sb-collapsed') || '{}');
-      collapsed[id] = sec.classList.contains('collapsed');
-      localStorage.setItem('sb-collapsed', JSON.stringify(collapsed));
+      const state = JSON.parse(localStorage.getItem('sb-collapsed') || '{}');
+      state[id] = sec.classList.contains('collapsed');
+      localStorage.setItem('sb-collapsed', JSON.stringify(state));
     }
 
     (function restoreCollapseState() {
-      const collapsed = JSON.parse(localStorage.getItem('sb-collapsed') || '{}');
-      Object.entries(collapsed).forEach(([id, isCollapsed]) => {
+      const state = JSON.parse(localStorage.getItem('sb-collapsed') || '{}');
+      Object.entries(state).forEach(([id, isCollapsed]) => {
         const el = document.getElementById(id);
-        if (el && isCollapsed) el.classList.add('collapsed');
-        else if (el) el.classList.remove('collapsed');
+        if (el) el.classList.toggle('collapsed', isCollapsed);
       });
     })();
 
+    /* ── Recent queries ── */
     const MAX_RECENT = 8;
 
     function getRecentQueries() {
@@ -1346,15 +1554,16 @@
     function renderRecentQueries() {
       const container = document.getElementById('recent-queries');
       const queries = getRecentQueries();
+      document.getElementById('recent-count').textContent = queries.length;
       if (!queries.length) {
         container.innerHTML = '<div class="sb-recent-empty">No queries yet.</div>';
         return;
       }
       container.innerHTML = queries.map(q =>
         `<div class="sb-recent-item" onclick="fillQueryFromSidebar(this)" title="${q}">
-         <span class="sb-recent-icon">▸</span>
-         <span style="overflow:hidden;text-overflow:ellipsis">${q}</span>
-       </div>`
+           <span class="sb-recent-icon">▸</span>
+           <span style="overflow:hidden;text-overflow:ellipsis">${q}</span>
+         </div>`
       ).join('');
     }
 
@@ -1366,16 +1575,15 @@
 
     renderRecentQueries();
 
+    /* ── Key figures insert ── */
     function insertEntity(name) {
       const input = document.getElementById('input');
       const current = input.value.trim();
       input.value = current ? current + ' ' + name : name;
       input.focus();
-      const head = document.querySelector('#sec-figures .sb-label');
-      head.style.color = 'var(--accent)';
-      setTimeout(() => { head.style.color = ''; }, 600);
     }
 
+    /* ── Filters ── */
     function toggleFilter(el) {
       el.classList.toggle('on');
       const state = JSON.parse(localStorage.getItem('sb-filters') || '{}');
@@ -1383,40 +1591,25 @@
       localStorage.setItem('sb-filters', JSON.stringify(state));
     }
 
-    function getActiveFilters() {
-      const toggles = document.querySelectorAll('.sb-toggle[data-filter]');
-      const allKeys = Array.from(toggles).map(el => el.dataset.filter);
-      const activeKeys = Array.from(toggles)
-        .filter(el => el.classList.contains('on'))
-        .map(el => el.dataset.filter);
-      if (activeKeys.length === 0 || activeKeys.length === allKeys.length) return null;
-      return activeKeys;
-    }
-
     (function restoreFilters() {
       const state = JSON.parse(localStorage.getItem('sb-filters') || '{}');
       document.querySelectorAll('.sb-toggle[data-filter]').forEach(el => {
         const saved = state[el.dataset.filter];
-        if (saved === false) {
-          el.classList.remove('on');
-        } else {
-          el.classList.add('on');
-        }
+        el.classList.toggle('on', saved !== false);
       });
     })();
 
+    /* ── AI Mode ── */
     let currentMode = localStorage.getItem('ai-mode') || 'strict';
+    const modeLabels = { strict: 'STRICT SQL', summary: 'NATURAL LANGUAGE', timeline: 'TIMELINE MODE' };
 
     function setMode(btn) {
       document.querySelectorAll('.sb-mode-btn').forEach(b => b.classList.remove('active'));
       btn.classList.add('active');
       currentMode = btn.dataset.mode;
       localStorage.setItem('ai-mode', currentMode);
-      const modeLabels = { strict: 'STRICT EVIDENCE', summary: 'SUMMARY MODE', timeline: 'TIMELINE MODE' };
-      const hint = document.querySelector('.input-hint');
-      if (hint) {
-        hint.textContent = `Mode: ${modeLabels[currentMode]} · Press ENTER to send`;
-      }
+      document.getElementById('mode-indicator').textContent = modeLabels[currentMode];
+      document.getElementById('footer-mode').textContent = modeLabels[currentMode];
     }
 
     (function restoreMode() {
@@ -1425,18 +1618,19 @@
       if (btn) {
         document.querySelectorAll('.sb-mode-btn').forEach(b => b.classList.remove('active'));
         btn.classList.add('active');
+        document.getElementById('mode-indicator').textContent = modeLabels[saved];
+        document.getElementById('footer-mode').textContent = modeLabels[saved];
       }
     })();
 
+    /* ── Main send ── */
     async function sendMessage() {
       const input = document.getElementById('input');
-      const question = input.value.trim();
-      if (!question) return;
+      if (!input.value.trim()) return;
       const t0 = Date.now();
-      saveQuery(question);
+      saveQuery(input.value.trim());
       await _sendMessageCore();
-      const elapsed = Date.now() - t0;
-      document.getElementById('dbg-latency').textContent = elapsed + ' ms';
+      document.getElementById('dbg-latency').textContent = (Date.now() - t0) + ' ms';
     }
   </script>
 

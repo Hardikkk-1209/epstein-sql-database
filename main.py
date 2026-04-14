@@ -20,13 +20,13 @@ app.add_middleware(
 )
 
 # ── DB ─────────────────────────────────────────────────────────────────────────
-DB = dict(
-    host     = os.getenv("DB_HOST",     "localhost"),
-    database = os.getenv("DB_NAME",     "epstein_files"),
-    user     = os.getenv("DB_USER",     "hardikk"),
-    password = os.getenv("DB_PASSWORD", ""),
-    port     = int(os.getenv("DB_PORT", "5432")),
-)
+DB = {
+    "host": "localhost",
+    "database": "epstein_files",
+    "user": "hardikk",
+    "password": "1234",   # 👈 ADD THIS
+    "port": 5432
+}
 
 def conn():
     return psycopg2.connect(**DB)
